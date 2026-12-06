@@ -2,6 +2,7 @@ import type { ZodError } from 'zod'
 import { addDays } from '../calendar/days'
 import { draftFromEvent, draftToInput, parseDate, type EventDraft } from '../calendar/eventDraft'
 import { NO_REPEAT, REPEAT_LABELS } from '../calendar/recurrence'
+import { stripTitleTags } from '../calendar/tags'
 import type { CalendarEvent, CalendarPort } from '../calendar/types'
 import { normalizeTag, type FamilyMember } from '../family/familyMember'
 import type { ToolCall } from './assistant.port'
@@ -126,7 +127,7 @@ export function createToolExecutor({ port, members, specialTag }: ToolExecutorOp
     const event = await port.createEvent(result.input)
     known.set(event.id, event)
     created.set(key, event.id)
-    return { kind: 'done', output: { created: view(event) }, summary: `Dodano wydarzenie „${event.title}” (${draft.startDate}${draft.repeat === 'none' ? '' : `, ${REPEAT_LABELS[draft.repeat].toLowerCase()}`}).` }
+    return { kind: 'done', output: { created: view(event) }, summary: `Dodano wydarzenie „${stripTitleTags(event.title)}” (${draft.startDate}${draft.repeat === 'none' ? '' : `, ${REPEAT_LABELS[draft.repeat].toLowerCase()}`}).` }
   }
 
   async function updateEvent(args: unknown): Promise<ToolOutcome> {
@@ -157,7 +158,7 @@ export function createToolExecutor({ port, members, specialTag }: ToolExecutorOp
     if (!result.ok) return failure(Object.values(result.errors).join('; '))
     await port.updateEvent({ ...result.input, id: existing.id })
     known.set(existing.id, { ...result.input, id: existing.id })
-    return { kind: 'done', output: { updated: view({ ...result.input, id: existing.id }) }, summary: `Zmieniono wydarzenie „${result.input.title}”.` }
+    return { kind: 'done', output: { updated: view({ ...result.input, id: existing.id }) }, summary: `Zmieniono wydarzenie „${stripTitleTags(result.input.title)}”.` }
   }
 
   function deleteEvent(args: unknown): ToolOutcome {

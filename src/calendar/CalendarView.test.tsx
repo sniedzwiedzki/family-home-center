@@ -356,8 +356,7 @@ describe('CalendarView', () => {
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
       expect(calendar.createEvent).toHaveBeenCalledTimes(1)
       expect(vi.mocked(calendar.createEvent).mock.calls[0][0]).toMatchObject({
-        title: 'Dentysta',
-        extendedProperties: { private: { fhcTags: 'anna' } },
+        title: 'Dentysta #anna',
       })
       await waitFor(() => expect(calendar.listEvents).toHaveBeenCalledTimes(2))
     })
@@ -390,7 +389,7 @@ describe('CalendarView', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Zapisz' }))
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
       expect(calendar.updateEvent).toHaveBeenCalledTimes(1)
-      expect(vi.mocked(calendar.updateEvent).mock.calls[0][0]).toMatchObject({ id: 'today', title: 'Zmienione' })
+      expect(vi.mocked(calendar.updateEvent).mock.calls[0][0]).toMatchObject({ id: 'today', title: 'Zmienione #anna' })
       expect(calendar.createEvent).not.toHaveBeenCalled()
     })
 
@@ -475,7 +474,7 @@ describe('CalendarView', () => {
           fireEvent.click(screen.getByRole('button', { name: 'Zapisz' }))
           await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
           expect(calendar.updateEvent).toHaveBeenCalledTimes(1)
-          expect(vi.mocked(calendar.updateEvent).mock.calls[0][0]).toMatchObject({ id: 'cal|series_20261018', title: 'Tylko dziś' })
+          expect(vi.mocked(calendar.updateEvent).mock.calls[0][0]).toMatchObject({ id: 'cal|series_20261018', title: 'Tylko dziś #anna' })
           expect(vi.mocked(calendar.updateEvent).mock.calls[0][1]).toBeUndefined()
           expect(calendar.series!.update).not.toHaveBeenCalled()
         })
@@ -490,7 +489,7 @@ describe('CalendarView', () => {
           expect(calendar.updateEvent).not.toHaveBeenCalled()
           const [occurrence, input, keepRule] = vi.mocked(calendar.series!.update).mock.calls[0]
           expect(occurrence.id).toBe('cal|series_20261018')
-          expect(input).toMatchObject({ title: 'Cała seria', recurrence: { frequency: 'monthly', weekdays: [], until: null } })
+          expect(input).toMatchObject({ title: 'Cała seria #anna', recurrence: { frequency: 'monthly', weekdays: [], until: null } })
           expect(keepRule).toBe(false)
           await waitFor(() => expect(calendar.listEvents).toHaveBeenCalledTimes(2))
         })

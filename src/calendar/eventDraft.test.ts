@@ -82,6 +82,13 @@ describe('draftFromEvent', () => {
     expect(draftFromEvent(timed, members, 'star').special).toBeNull()
   })
 
+  it('keeps tags that are not people, the special mark or work in the title, so saving again keeps them', () => {
+    const fromTitle: CalendarEvent = { ...timed, title: 'Zebranie #szkoła #jan #star' }
+    expect(draftFromEvent(fromTitle, members, 'star')).toMatchObject({ title: 'Zebranie #szkoła', memberIds: ['j'], special: 'star' })
+    const fromProperty: CalendarEvent = { ...timed, title: 'Zebranie', extendedProperties: { private: { fhcTags: 'jan,szkoła' } } }
+    expect(draftFromEvent(fromProperty, members, 'star').title).toBe('Zebranie #szkoła')
+  })
+
   it('marks an event as work when it carries the work tag, by default "praca"', () => {
     const work: CalendarEvent = { ...timed, title: 'Spotkanie #praca' }
     expect(draftFromEvent(work, members, 'star').work).toBe('praca')
@@ -144,24 +151,28 @@ describe('draftToInput', () => {
     expect(input.end).toEqual(new Date(2026, 9, 23))
   })
 
-  it('stores the selected people as tags and merges #tags typed in the title without duplicates', () => {
+  it('writes the selected people as #tags at the end of the title, with #tags typed in it, without duplicates', () => {
     const input = success(draftToInput(draft({ title: 'Kino #jan #anna #goście', memberIds: ['a'] }), members))
-    expect(input.title).toBe('Kino')
-    expect(input.extendedProperties).toEqual({ private: { fhcTags: 'anna,jan,goście' } })
+    expect(input.title).toBe('Kino #anna #jan #goście')
+    expect('extendedProperties' in input).toBe(false)
   })
 
-  it('adds the special tag to the event tags, once, and leaves it out when the event is not special', () => {
-    expect(success(draftToInput(draft({ memberIds: ['a'], special: 'star' }), members)).extendedProperties).toEqual({ private: { fhcTags: 'anna,star' } })
-    expect(success(draftToInput(draft({ title: 'Urodziny #star', special: 'star' }), members)).extendedProperties).toEqual({ private: { fhcTags: 'star' } })
-    expect(success(draftToInput(draft({ memberIds: ['a'] }), members)).extendedProperties).toEqual({ private: { fhcTags: 'anna' } })
+  it('adds the special tag to the title, once, and leaves it out when the event is not special', () => {
+    expect(success(draftToInput(draft({ memberIds: ['a'], special: 'star' }), members)).title).toBe('Dentysta #anna #star')
+    expect(success(draftToInput(draft({ title: 'Urodziny #star', special: 'star' }), members)).title).toBe('Urodziny #star')
+    expect(success(draftToInput(draft({ memberIds: ['a'] }), members)).title).toBe('Dentysta #anna')
   })
 
-  it('adds the work tag to the event tags when the event is work', () => {
-    expect(success(draftToInput(draft({ memberIds: ['a'], work: 'praca' }), members)).extendedProperties).toEqual({ private: { fhcTags: 'anna,praca' } })
-    expect(success(draftToInput(draft({ work: 'praca' }), members)).extendedProperties).toEqual({ private: { fhcTags: 'praca' } })
+  it('adds the work tag to the title when the event is work', () => {
+    expect(success(draftToInput(draft({ memberIds: ['a'], work: 'praca' }), members)).title).toBe('Dentysta #anna #praca')
+    expect(success(draftToInput(draft({ work: 'praca' }), members)).title).toBe('Dentysta #praca')
   })
 
-  it('keeps other hidden properties of an existing event and replaces its tags', () => {
+  it('leaves the title as it is without any tag', () => {
+    expect(success(draftToInput(draft(), members)).title).toBe('Dentysta')
+  })
+
+  it('moves the tags of an older event from its hidden property into the title, keeping its other hidden properties', () => {
     const existing: CalendarEvent = {
       id: 'e',
       title: 'x',
@@ -171,7 +182,8 @@ describe('draftToInput', () => {
       extendedProperties: { private: { source: 'google', fhcTags: 'jan' } },
     }
     const input = success(draftToInput(draft({ memberIds: ['a'] }), members, existing))
-    expect(input.extendedProperties).toEqual({ private: { source: 'google', fhcTags: 'anna' } })
+    expect(input.title).toBe('Dentysta #anna')
+    expect(input.extendedProperties).toEqual({ private: { source: 'google' } })
   })
 
   it('drops the tags property when nobody is selected but keeps other properties', () => {

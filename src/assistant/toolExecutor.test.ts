@@ -73,8 +73,7 @@ describe('create_event', () => {
     const outcome = await executor.execute(call('create_event', { title: 'Basen', date: '2026-10-23', startTime: '17:00', tags: ['Jan', 'anna'] }))
     expect(outcome).toMatchObject({ kind: 'done', summary: 'Dodano wydarzenie „Basen” (2026-10-23).' })
     const [event] = await port.listEvents({ from: new Date(2026, 9, 23), to: new Date(2026, 9, 24) })
-    expect(event).toMatchObject({ title: 'Basen', allDay: false, start: new Date(2026, 9, 23, 17), end: new Date(2026, 9, 23, 18) })
-    expect(event.extendedProperties?.private?.fhcTags).toBe('anna,jan')
+    expect(event).toMatchObject({ title: 'Basen #anna #jan', allDay: false, start: new Date(2026, 9, 23, 17), end: new Date(2026, 9, 23, 18) })
   })
 
   it('ends an event that starts in the last hour of the day at 23:59', async () => {
@@ -213,8 +212,7 @@ describe('update_event', () => {
     const outcome = await executor.execute(call('update_event', { eventId: event.id, title: 'Ortodonta', startTime: '16:30', tags: ['jan'] }))
     expect(outcome).toMatchObject({ kind: 'done', summary: 'Zmieniono wydarzenie „Ortodonta”.' })
     const [stored] = await port.listEvents({ from: new Date(2026, 9, 21), to: new Date(2026, 9, 22) })
-    expect(stored).toMatchObject({ id: event.id, title: 'Ortodonta', start: new Date(2026, 9, 21, 16, 30), end: new Date(2026, 9, 21, 17, 30) })
-    expect(stored.extendedProperties?.private?.fhcTags).toBe('jan')
+    expect(stored).toMatchObject({ id: event.id, title: 'Ortodonta #jan', start: new Date(2026, 9, 21, 16, 30), end: new Date(2026, 9, 21, 17, 30) })
   })
 
   it('keeps everything else when only the description changes', async () => {
@@ -223,8 +221,7 @@ describe('update_event', () => {
     await executor.execute(call('list_events', { from: '2026-10-21', to: '2026-10-21' }))
     await executor.execute(call('update_event', { eventId: event.id, description: 'Weź kartę' }))
     const [stored] = await port.listEvents({ from: new Date(2026, 9, 21), to: new Date(2026, 9, 22) })
-    expect(stored).toMatchObject({ title: 'Dentysta', description: 'Weź kartę', start: event.start, end: event.end })
-    expect(stored.extendedProperties?.private?.fhcTags).toBe('anna')
+    expect(stored).toMatchObject({ title: 'Dentysta #anna', description: 'Weź kartę', start: event.start, end: event.end })
   })
 
   it('keeps the special mark of an event when it changes the people', async () => {
@@ -233,7 +230,7 @@ describe('update_event', () => {
     await executor.execute(call('list_events', { from: '2026-10-21', to: '2026-10-21' }))
     await executor.execute(call('update_event', { eventId: event.id, tags: ['jan'] }))
     const [stored] = await port.listEvents({ from: new Date(2026, 9, 21), to: new Date(2026, 9, 22) })
-    expect(stored.extendedProperties?.private?.fhcTags).toBe('jan,star')
+    expect(stored.title).toBe('Dentysta #jan #star')
   })
 
   it('moves a one-day event to another day', async () => {
