@@ -49,7 +49,7 @@ A big calendar with events, actions, tasks and more. The first iteration covers 
   3. **Powtarzalne**: family events of a series that repeats daily or weekly (two of its occurrences at most 7 days apart; monthly and yearly series such as birthdays are not counted).
   4. **Wszystkie**: all other family events.
 - The header row is a legend of the family members (initial, name and colour) on the right; the home button stays on the left.
-- Family members are defined in settings; each has a different colour and a unique tag. The tag is stored in the event's hidden properties, and `#tag` in the event title is recognised too.
+- Family members are defined in settings; each has a different colour and a unique tag. Tags are written at the end of the event title (`Basen #ola #praca`), so other apps and AI clients reading the calendar see them; the kiosk hides them on its chips. Opening and saving an older event moves the tags it kept in a hidden property into the title.
 
 ### Settings
 
@@ -117,7 +117,7 @@ Menu names come from Google's documentation and pages checked on 2026-10-18; the
 
 - **Reading**: the visible range of days is read from every ticked calendar, expanded into single occurrences (`singleEvents=true`), and reloaded every 5 minutes, when the browser comes back online and when the ↻ button is pressed. A failure keeps the events on screen and shows "Nie udało się pobrać wydarzeń."
 - **Writing**: new events go to the "Zapisuj tutaj" calendar. Editing reads the event, changes only title, description, time and people, and writes it back whole, so attendees, reminders and other fields set in Google stay untouched.
-- **People**: stored in the event's private extended property `fhcTags` (comma separated tags); `#tag` in the title is read too.
+- **People and other tags**: written as `#tags` at the end of the event title (Google Calendar and other apps show them). Older events may still carry them in the private extended property `fhcTags` (comma separated); both are read, and saving such an event from the kiosk moves its tags into the title and drops the property.
 - **Recurring events**: see Repeating events below. Deleting asks "Usuń to wystąpienie" or "Usuń całą serię". "This and following" is not built: do that in Google Calendar.
 - **Without Google** ("Odłącz Google", or empty fields): events live in the browser's local storage again. Events in Google and events in local storage are never mixed or copied.
 - **Time zone**: the device's.

@@ -1,3 +1,4 @@
+import { stripTitleTags } from '../calendar/tags'
 import type { CalendarPort } from '../calendar/types'
 import type { FamilyMember } from '../family/familyMember'
 import { MicIcon } from '../shell/icons'
@@ -55,7 +56,7 @@ export function AssistantDialog({ assistant, recorder, calendar, members, onChan
             )}
             {pendingDelete !== undefined && (
               <div className="assistant-confirm" role="alert">
-                <p>{`Usunąć wydarzenie „${pendingDelete.title}” (${formatDay(pendingDelete.start)})?`}</p>
+                <p>{`Usunąć wydarzenie „${stripTitleTags(pendingDelete.title)}” (${formatDay(pendingDelete.start)})?`}</p>
                 <button type="button" onClick={confirmDelete}>
                   Usuń
                 </button>

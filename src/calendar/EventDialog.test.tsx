@@ -66,7 +66,7 @@ describe('EventDialog', () => {
     expect(screen.getByRole('button', { name: 'Anna' }).getAttribute('aria-pressed')).toBe('false')
     submit()
     await flush()
-    expect(onSave.mock.calls[0][0].extendedProperties).toEqual({ private: { fhcTags: 'jan' } })
+    expect(onSave.mock.calls[0][0].title).toBe('Kino #jan')
   })
 
   it('marks the event as special with the tag from the settings, and unmarks it again', async () => {
@@ -77,12 +77,12 @@ describe('EventDialog', () => {
     expect(special.checked).toBe(true)
     submit()
     await flush()
-    expect(onSave.mock.calls[0][0].extendedProperties).toEqual({ private: { fhcTags: 'anna,star' } })
+    expect(onSave.mock.calls[0][0].title).toBe('Urodziny #anna #star')
     fireEvent.click(special)
     expect(special.checked).toBe(false)
     submit()
     await flush()
-    expect(onSave.mock.calls[1][0].extendedProperties).toEqual({ private: { fhcTags: 'anna' } })
+    expect(onSave.mock.calls[1][0].title).toBe('Urodziny #anna')
   })
 
   it('uses the special tag chosen in the settings', async () => {
@@ -95,7 +95,7 @@ describe('EventDialog', () => {
     fireEvent.click(screen.getByLabelText('Wydarzenie specjalne ★'))
     submit()
     await flush()
-    expect(onSave.mock.calls[0][0].extendedProperties).toEqual({ private: { fhcTags: 'anna,gwiazda' } })
+    expect(onSave.mock.calls[0][0].title).toBe('Urodziny #anna #gwiazda')
   })
 
   it('marks the event as work with the work tag, and unmarks it again', async () => {
@@ -105,7 +105,7 @@ describe('EventDialog', () => {
     fireEvent.click(work)
     submit()
     await flush()
-    expect(onSave.mock.calls[0][0].extendedProperties).toEqual({ private: { fhcTags: 'anna,praca' } })
+    expect(onSave.mock.calls[0][0].title).toBe('Spotkanie #anna #praca')
     fireEvent.click(work)
     expect(work.checked).toBe(false)
   })
@@ -133,7 +133,7 @@ describe('EventDialog', () => {
     await flush()
     expect(onSave).toHaveBeenCalledTimes(1)
     expect(onSave.mock.calls[0][0]).toMatchObject({
-      title: 'Dentysta',
+      title: 'Dentysta #anna',
       description: 'Gabinet 3',
       allDay: false,
       start: new Date(2026, 9, 20, 10, 0),

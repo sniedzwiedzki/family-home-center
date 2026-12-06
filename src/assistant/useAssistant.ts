@@ -1,5 +1,6 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { SpecialTagContext } from '../calendar/specialTag'
+import { stripTitleTags } from '../calendar/tags'
 import type { CalendarEvent, CalendarPort } from '../calendar/types'
 import type { FamilyMember } from '../family/familyMember'
 import { describeFailure } from '../shared/userFacingError'
@@ -118,7 +119,7 @@ export function useAssistant(options: UseAssistantOptions) {
       setState({ phase: 'error', message: describeFailure(error, 'Nie udało się usunąć wydarzenia.') })
       return
     }
-    const actions = isConfirmed ? [...state.actions, `Usunięto wydarzenie „${event.title}”.`] : state.actions
+    const actions = isConfirmed ? [...state.actions, `Usunięto wydarzenie „${stripTitleTags(event.title)}”.`] : state.actions
     setState({ ...state, actions, pendingDeletes: rest })
   }
 

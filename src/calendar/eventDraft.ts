@@ -57,11 +57,20 @@ export function newDraft(day: Date, memberIds: string[], startHour?: number, wor
   }
 }
 
+/** Tags as they are written in a title. */
+const asTitleTags = (tags: readonly string[]): string[] => tags.map((tag) => `#${tag}`)
+
+/**
+ * The form values of an event. People, the special mark and work become fields; any other tag (one written by another app,
+ * for example) stays in the title, so saving the event again keeps it.
+ */
 export function draftFromEvent(event: CalendarEvent, members: readonly FamilyMember[], specialTag: string, workTag = DEFAULT_COLUMN_LAYOUT.workTag): EventDraft {
   const tags = new Set(extractTags(event))
+  const fieldTags = new Set([...members.map((member) => member.tag), specialTag, workTag])
+  const otherTags = [...tags].filter((tag) => !fieldTags.has(tag))
   const lastDay = event.allDay ? addDays(startOfDay(event.end), -1) : event.end
   return {
-    title: stripTitleTags(event.title),
+    title: [stripTitleTags(event.title), ...asTitleTags(otherTags)].join(' '),
     description: event.description ?? '',
     memberIds: members.filter((member) => tags.has(member.tag)).map((member) => member.id),
     special: tags.has(specialTag) ? specialTag : null,
@@ -95,7 +104,11 @@ function parseTime(value: string): [number, number] | null {
 const atTime = (day: Date, [hours, minutes]: [number, number]) =>
   new Date(day.getFullYear(), day.getMonth(), day.getDate(), hours, minutes)
 
-/** Validates the form and turns it into an event. People and the special mark become tags in a hidden property; `#tags` typed in the title count too. */
+/**
+ * Validates the form and turns it into an event. People, the special mark, work and `#tags` typed in the title are written at
+ * the end of the title as `#tags`, so other apps (an AI client reading the calendar) see them too. The hidden tag property of
+ * older events is dropped on save: their tags move into the title.
+ */
 export function draftToInput(draft: EventDraft, members: readonly FamilyMember[], existing?: CalendarEvent): DraftResult {
   const errors: DraftErrors = {}
   const title = stripTitleTags(draft.title)
@@ -135,15 +148,14 @@ export function draftToInput(draft: EventDraft, members: readonly FamilyMember[]
 
   const selected = members.filter((member) => draft.memberIds.includes(member.id)).map((member) => member.tag)
   const tags = [...new Set([...selected, ...typedTags, ...(draft.special === null ? [] : [draft.special]), ...(draft.work === null ? [] : [draft.work])])]
-  const { [EVENT_TAGS_PROPERTY]: _previous, ...otherProperties } = existing?.extendedProperties?.private ?? {}
-  const privateProperties = tags.length > 0 ? { ...otherProperties, [EVENT_TAGS_PROPERTY]: tags.join(',') } : otherProperties
+  const { [EVENT_TAGS_PROPERTY]: _previous, ...privateProperties } = existing?.extendedProperties?.private ?? {}
   const description = draft.description.trim()
   const recurrence = recurrenceFromFields(draft)
 
   return {
     ok: true,
     input: {
-      title,
+      title: [title, ...asTitleTags(tags)].join(' '),
       ...(description === '' ? {} : { description }),
       allDay: draft.allDay,
       start,
